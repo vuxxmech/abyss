@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ABYSS</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Space+Mono&display=swap');
+
+    :root {
+      --black: #000000;
+      --red: #8b0000;
+      --bone: #e8e0d0;
+      --dim: #3a3a3a;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--black);
+      color: var(--bone);
+      font-family: 'Cormorant Garamond', serif;
+      overflow-x: hidden;
+      cursor: crosshair;
+    }
+
+    /* Grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.08'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.15;
+    }
+
+    /* Cursor shadow */
+    #cursor-shadow {
+      position: fixed;
+      width: 300px;
+      height: 300px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(139,0,0,0.08) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 9998;
+      transform: translate(-50%, -50%);
+      transition: opacity 0.3s ease;
+    }
+
+    /* INTRO */
+    #intro {
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 2rem;
+      position: relative;
+      opacity: 0;
+      animation: fadeIn 4s ease forwards;
+      animation-delay: 0.5s;
+    }
+
+    #intro .title {
+      font-family: 'Space Mono', monospace;
+      font-size: clamp(3rem, 10vw, 8rem);
+      letter-spacing: 1.5rem;
+      color: var(--bone);
+      text-shadow: 0 0 80px rgba(139,0,0,0.4);
+      animation: flicker 8s infinite;
+    }
+
+    #intro .subtitle {
+      font-size: clamp(0.9rem, 2vw, 1.2rem);
+      letter-spacing: 0.4rem;
+      color: var(--dim);
+      font-style: italic;
+      text-transform: uppercase;
+    }
+
+    #intro .scroll-hint {
+      position: absolute;
+      bottom: 3rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.3rem;
+      color: var(--red);
+      animation: pulse 2s infinite;
+    }
+
+    /* SECTIONS */
+    .chapter {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      padding: 8rem 2rem;
+      position: relative;
+      opacity: 0;
+      transform: translateY(60px);
+      transition: opacity 1.2s ease, transform 1.2s ease;
+    }
+
+    .chapter.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .chapter-label {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.65rem;
+      letter-spacing: 0.5rem;
+      color: var(--red);
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+    }
+
+    .chapter blockquote {
+      max-width: 700px;
+      text-align: center;
+      font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+      font-weight: 300;
+      line-height: 1.8;
+      font-style: italic;
+      color: var(--bone);
+      position: relative;
+    }
+
+    .chapter blockquote::before {
+      content: '"';
+      font-size: 6rem;
+      color: var(--red);
+      opacity: 0.3;
+      position: absolute;
+      top: -2rem;
+      left: -2rem;
+      line-height: 1;
+    }
+
+    .chapter cite {
+      display: block;
+      margin-top: 2.5rem;
+      font-family: 'Space Mono', monospace;
+      font-size: 0.75rem;
+      letter-spacing: 0.25rem;
+      color: var(--dim);
+      font-style: normal;
+    }
+
+    /* GLITCH text */
+    .glitch {
+      position: relative;
+      display: inline-block;
+    }
+
+    .glitch::before,
+    .glitch::after {
+      content: attr(data-text);
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    .glitch::before {
+      color: var(--red);
+      animation: glitch1 4s infinite;
+      clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+    }
+
+    .glitch::after {
+      color: #1a1a2e;
+      animation: glitch2 4s infinite;
+      clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+    }
+
+    /* DIVIDER */
+    .divider {
+      width: 1px;
+      height: 120px;
+      background: linear-gradient(to bottom, transparent, var(--red), transparent);
+      margin: 0 auto;
+    }
+
+    /* VOID section */
+    #void { background: #000; }
+    #weight { background: #020202; }
+    #absurd { background: #030303; }
+    #the-abyss {
+      background: radial-gradient(ellipse at center, #0a0000 0%, #000 70%);
+    }
+
+    /* Final quote */
+    #the-abyss blockquote {
+      font-size: clamp(1.8rem, 4vw, 3rem);
+      text-shadow: 0 0 40px rgba(139,0,0,0.5);
+    }
+
+    /* Breathing line */
+    .breath-line {
+      width: 60px;
+      height: 1px;
+      background: var(--red);
+      margin: 3rem auto;
+      animation: breathe 4s ease-in-out infinite;
+    }
+
+    /* OUTRO */
+    #outro {
+      height: 50vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 1.5rem;
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1.5s ease, transform 1.5s ease;
+    }
+
+    #outro.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    #outro p {
+      font-family: 'Space Mono', monospace;
+      font-size: 0.7rem;
+      letter-spacing: 0.5rem;
+      color: var(--dim);
+      text-transform: uppercase;
+    }
+
+    #outro .final-word {
+      font-size: clamp(1rem, 3vw, 1.5rem);
+      font-style: italic;
+      color: var(--red);
+      letter-spacing: 0.2rem;
+    }
+
+    /* KEYFRAMES */
+    @keyframes fadeIn {
+      from { opacity: 0; } to { opacity: 1; }
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.3; } 50% { opacity: 1; }
+    }
+
+    @keyframes breathe {
+      0%, 100% { width: 40px; opacity: 0.4; }
+      50% { width: 100px; opacity: 1; }
+    }
+
+    @keyframes flicker {
+      0%, 95%, 100% { opacity: 1; }
+      96% { opacity: 0.6; }
+      97% { opacity: 1; }
+      98% { opacity: 0.4; }
+      99% { opacity: 1; }
+    }
+
+    @keyframes glitch1 {
+      0%, 90%, 100% { transform: translate(0); }
+      91% { transform: translate(-3px, 1px); }
+      93% { transform: translate(3px, -1px); }
+      95% { transform: translate(0); }
+    }
+
+    @keyframes glitch2 {
+      0%, 90%, 100% { transform: translate(0); }
+      92% { transform: translate(3px, 2px); }
+      94% { transform: translate(-3px, -2px); }
+      96% { transform: translate(0); }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 2px; }
+    ::-webkit-scrollbar-track { background: #000; }
+    ::-webkit-scrollbar-thumb { background: var(--red); }
+
+    /* Selection */
+    ::selection { background: var(--red); color: var(--black); }
+  </style>
+</head>
+<body>
+
+  <div id="cursor-shadow"></div>
+
+  <!-- INTRO -->
+  <section id="intro">
+    <div class="title glitch" data-text="ABYSS">ABYSS</div>
+    <div class="subtitle">a descent into what remains</div>
+    <div class="scroll-hint">↓ &nbsp; descend &nbsp; ↓</div>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- I: THE VOID -->
+  <section id="void" class="chapter">
+    <div class="chapter-label">I &nbsp;·&nbsp; The Void</div>
+    <blockquote>
+      When you gaze long into the abyss, the abyss gazes back into you.
+      <cite>— Friedrich Nietzsche</cite>
+    </blockquote>
+    <div class="breath-line"></div>
+    <blockquote>
+      There is but one truly serious philosophical problem, and that is suicide.
+      <cite>— Albert Camus</cite>
+    </blockquote>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- II: THE WEIGHT -->
+  <section id="weight" class="chapter">
+    <div class="chapter-label">II &nbsp;·&nbsp; The Weight</div>
+    <blockquote>
+      One must imagine Sisyphus happy.<br/>
+      The struggle itself toward the heights is enough to fill a man's heart.
+      <cite>— Albert Camus, The Myth of Sisyphus</cite>
+    </blockquote>
+    <div class="breath-line"></div>
+    <blockquote>
+      I am not afraid of dying. I am afraid of this — the relentless continuation.
+      <cite>— Emil Cioran</cite>
+    </blockquote>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- III: THE ABSURD -->
+  <section id="absurd" class="chapter">
+    <div class="chapter-label">III &nbsp;·&nbsp; The Absurd</div>
+    <blockquote>
+      To live is to suffer.<br/>To survive is to find some meaning in the suffering.
+      <cite>— Friedrich Nietzsche</cite>
+    </blockquote>
+    <div class="breath-line"></div>
+    <blockquote>
+      Consciousness is nature's nightmare.<br/>
+      We are the universe become aware of its own horror.
+      <cite>— Thomas Ligotti</cite>
+    </blockquote>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- IV: THE ABYSS -->
+  <section id="the-abyss" class="chapter">
+    <div class="chapter-label">IV &nbsp;·&nbsp; The Abyss</div>
+    <blockquote>
+      The rock is not the weight.<br/>
+      The rock is you.<br/>
+      Push it anyway.
+      <cite>— the descent</cite>
+    </blockquote>
+  </section>
+
+  <div class="divider"></div>
+
+  <!-- OUTRO -->
+  <section id="outro">
+    <p>you have reached the bottom</p>
+    <div class="final-word">keep responding.</div>
+    <p>∅</p>
+  </section>
+
+  <script>
+    // Cursor shadow
+    const shadow = document.getElementById('cursor-shadow');
+    document.addEventListener('mousemove', e => {
+      shadow.style.left = e.clientX + 'px';
+      shadow.style.top = e.clientY + 'px';
+    });
+
+    // Scroll reveal
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.chapter, #outro').forEach(el => observer.observe(el));
+
+    // Random text corruption effect
+    const quotes = document.querySelectorAll('blockquote');
+    quotes.forEach(q => {
+      q.addEventListener('mouseenter', () => {
+        const original = q.childNodes[0].textContent;
+        let i = 0;
+        const chars = '░▒▓█▄▀■□▪▫';
+        const interval = setInterval(() => {
+          if (i > 3) { clearInterval(interval); q.childNodes[0].textContent = original; return; }
+          q.childNodes[0].textContent = original.split('').map((c, idx) =>
+            Math.random() < 0.05 ? chars[Math.floor(Math.random() * chars.length)] : c
+          ).join('');
+          i++;
+        }, 80);
+      });
+    });
+  </script>
+</body>
+</html>
